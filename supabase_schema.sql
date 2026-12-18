@@ -47,7 +47,9 @@ on public.profiles for select
 to authenticated
 using (auth.uid() = id);
 
--- Users cannot update their own role through this policy.
+-- Users can update only their own display name and grade, never their role or email.
+grant select on public.profiles to authenticated;
+grant update (full_name, grade) on public.profiles to authenticated;
 drop policy if exists "Users can update own basic profile" on public.profiles;
 create policy "Users can update own basic profile"
 on public.profiles for update
