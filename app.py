@@ -98,11 +98,20 @@ if query.strip():
     predicted = model.predict(query_vector)[0]
     results = df.copy()
     results["Similarity"] = scores
+    if curriculum_subject != "All subjects":
+        subject_map = {"Kiswahili": "Kiswahili", "Mathematics": "Mathematics", "Core Mathematics / Essential Mathematics": "Mathematics", "History and Citizenship": "History", "Integrated Science": "Science", "Science and Technology": "Science", "General Science": "Science", "Biology": "Science", "Chemistry": "Science", "Physics": "Science"}
+        mapped_subject = subject_map.get(curriculum_subject)
+        if mapped_subject:
+            results = results[results.Subject == mapped_subject]
+        else:
+            results = results.iloc[0:0]
     if subject != "All subjects":
         results = results[results.Subject == subject]
     results = results.sort_values("Similarity", ascending=False).head(8)
     st.subheader("Your learning matches")
-    st.caption(f"Predicted subject: {predicted}. Similarity is a text-match score, not a probability.")
+    st.caption(f"Predicted sample-library subject: {predicted}. Similarity is a text-match score, not a probability.")
+    if results.empty:
+        st.info(f"No sample learning resources are available yet for {curriculum_subject} in this prototype. The subject is included in the CBE catalogue and its resources can be added next.")
     for _, item in results.iterrows():
         st.markdown(f'<div class="card"><b>{item["Topic"]}</b><br><small>{item["Subject"]} · Text similarity: {item["Similarity"]:.0%}</small><p>{item["Description"]}</p></div>', unsafe_allow_html=True)
 else:
