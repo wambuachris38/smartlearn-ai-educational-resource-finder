@@ -1,75 +1,31 @@
-# SmartLearn AI – Educational Resource Finder
+# Topher EduHub
 
-## Project Overview
+**Learn smarter. Discover more.**
 
-SmartLearn AI is a machine-learning-powered educational resource finder that helps learners discover relevant learning materials through subject classification and semantic search.
+Topher EduHub is an AI-assisted educational resource discovery prototype evolved from the SmartLearn AI Educational Resource Finder research project.
 
-The project demonstrates how artificial intelligence can support educational technology.
+## Prototype features
+- Natural-language topic search
+- TF-IDF similarity ranking
+- LinearSVC subject classification
+- Filters and browsing for Kiswahili, History, Mathematics and Science
+- Original 60-resource demonstration dataset
 
-## Project Objectives
+## Run locally
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-- Classify educational resources into four subjects.
-- Compare machine learning classification models.
-- Build a semantic search engine.
-- Evaluate search relevance using learner queries.
-- Analyse model errors and identify areas for improvement.
+## Deploy with Streamlit Community Cloud
+1. Push `app.py`, `requirements.txt`, and this README to the GitHub repository.
+2. Open https://share.streamlit.io/ and sign in with GitHub.
+3. Select this repository and the `main` branch.
+4. Set the main file path to `app.py`.
+5. Deploy.
 
-## Technologies Used
+## Important limitations
+This is a prototype, not a complete curriculum-aligned learning management system. Its 60 manually prepared records are demonstration resources. Similarity scores are text-matching scores, not confidence probabilities. The original notebook remains the research record for broader experiments, including Sentence Transformers and FAISS.
 
-- Python
-- Google Colab
-- Pandas and NumPy
-- Scikit-learn
-- Sentence Transformers
-- FAISS
-- TF-IDF
-
-## Machine Learning Models
-
-1. Logistic Regression – baseline model.
-2. LinearSVC – alternative classification model.
-3. GridSearchCV – hyperparameter tuning.
-
-Both the baseline and original SVM achieved 80% accuracy on the primary test set.
-
-## Semantic Search
-
-The system uses `all-MiniLM-L6-v2` to generate text embeddings and FAISS to retrieve relevant educational resources.
-
-In a test of 10 queries:
-- 8 returned clearly relevant top results.
-- 1 returned a weakly related result.
-- 1 returned an irrelevant result.
-
-## Dataset
-
-The project uses a demonstration dataset of 60 educational resources across:
-
-- Kiswahili
-- History
-- Mathematics
-- Science
-
-The dataset is small and manually prepared. Results are preliminary and should not be interpreted as real-world validation.
-
-## Project Notebook
-
-See `SmartLearn_AI_Educational_Resource_Finder.ipynb` for the implementation, evaluation results, error analysis and project documentation.
-
-## Future Improvements
-
-- Expand the dataset with real educational resources.
-- Improve classification performance.
-- Increase semantic search coverage.
-- Introduce more subjects and learning materials.
-- Conduct more extensive model evaluation.
-
-## Author
-
-Christopher Wambua
-
-Educational Technology | Machine Learning | Artificial Intelligence
-
----
-
-*SmartLearn AI is a learning project demonstrating practical applications of machine learning and information retrieval in education.*
+## Project identity
+Topher EduHub — Learn smarter. Discover more.
