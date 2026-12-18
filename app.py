@@ -35,7 +35,7 @@ def build_engine():
     corpus = (frame["Topic"] + ". " + frame["Description"]).tolist()
     vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
     matrix = vectorizer.fit_transform(corpus)
-    model = LinearSVC(class_weight="balanced", random_state=42).fit(corpus, frame["Subject"])
+    model = LinearSVC(class_weight="balanced", random_state=42).fit(matrix, frame["Subject"])
     return frame, vectorizer, matrix, model
 
 df, vectorizer, matrix, model = build_engine()
@@ -64,7 +64,8 @@ with fcol:
     subject = st.selectbox("Filter subject", ["All subjects"] + sorted(df["Subject"].unique()))
 if query.strip():
     scores = cosine_similarity(vectorizer.transform([query]), matrix).ravel()
-    predicted = model.predict([query])[0]
+    query_vector = vectorizer.transform([query])
+    predicted = model.predict(query_vector)[0]
     results = df.copy()
     results["Similarity"] = scores
     if subject != "All subjects":
