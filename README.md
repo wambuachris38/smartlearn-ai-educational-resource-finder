@@ -9,7 +9,7 @@ Topher EduHub is an AI-assisted educational resource discovery prototype evolved
 - TF-IDF similarity ranking
 - LinearSVC subject classification
 - Filters and browsing for Kiswahili, History, Mathematics and Science
-- Original 60-resource demonstration dataset
+- 20 sample learning resources in the deployed app
 
 ## Run locally
 ```bash
@@ -18,14 +18,13 @@ streamlit run app.py
 ```
 
 ## Deploy with Streamlit Community Cloud
-1. Push `app.py`, `requirements.txt`, and this README to the GitHub repository.
-2. Open https://share.streamlit.io/ and sign in with GitHub.
-3. Select this repository and the `main` branch.
-4. Set the main file path to `app.py`.
-5. Deploy.
+1. Open https://share.streamlit.io/ and sign in with GitHub.
+2. Select this repository and the `main` branch.
+3. Set the main file path to `app.py`.
+4. Deploy.
 
 ## Important limitations
-This is a prototype, not a complete curriculum-aligned learning management system. Its 60 manually prepared records are demonstration resources. Similarity scores are text-matching scores, not confidence probabilities. The original notebook remains the research record for broader experiments, including Sentence Transformers and FAISS.
+This is a prototype, not a complete curriculum-aligned learning management system. The deployed app currently contains 20 curated sample records. The original research notebook contains the broader 60-resource demonstration dataset and experiments, including Sentence Transformers and FAISS. Similarity scores are text-matching scores, not confidence probabilities.
 
 ## Project identity
 Topher EduHub — Learn smarter. Discover more.
