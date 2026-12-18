@@ -62,7 +62,9 @@ def show_auth():
             else:
                 result = supabase.auth.sign_in_with_password({"email": email.strip(), "password": password})
                 st.session_state.topher_user = result.user
-                st.session_state.topher_role = (result.user.user_metadata or {}).get("role", "student")
+                profile_result = supabase.table("profiles").select("role,full_name,grade").eq("id", result.user.id).single().execute()
+                st.session_state.topher_profile = profile_result.data
+                st.session_state.topher_role = profile_result.data.get("role", "student")
                 st.rerun()
         except Exception as exc:
             st.error(f"Authentication failed: {exc}")
@@ -83,12 +85,13 @@ with st.sidebar:
         finally:
             st.session_state.topher_user = None
             st.session_state.topher_role = None
+            st.session_state.topher_profile = None
             st.rerun()
 
 st.title("Student Portal" if role == "student" else "Teacher Portal")
 st.caption("Welcome to your TOPHER EduHub workspace.")
 if role == "student":
-    profile = user.user_metadata or {}
+    profile = st.session_state.get("topher_profile") or user.user_metadata or {}
     st.info(f"Welcome, {profile.get('full_name') or user.email}. Your learning dashboard is ready.")
     st.write("**Student tools**")
     st.markdown("- Browse grade and subject resources\n- Study notes and learning activities\n- Practise quizzes and sample examinations\n- Track your learning progress (progress tracking will be enabled as assessments are added)")
