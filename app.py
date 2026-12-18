@@ -6,6 +6,100 @@ from sklearn.svm import LinearSVC
 
 st.set_page_config(page_title="Topher EduHub", page_icon="🎓", layout="wide")
 
+import os
+from supabase import create_client
+
+# Authentication: students and teachers can self-register; no approval queue.
+def get_supabase():
+    try:
+        url = st.secrets.get("SUPABASE_URL") or os.getenv("SUPABASE_URL")
+        key = st.secrets.get("SUPABASE_ANON_KEY") or os.getenv("SUPABASE_ANON_KEY")
+        if url and key:
+            return create_client(url, key)
+    except Exception:
+        pass
+    return None
+
+supabase = get_supabase()
+if "topher_user" not in st.session_state:
+    st.session_state.topher_user = None
+if "topher_role" not in st.session_state:
+    st.session_state.topher_role = None
+
+def show_auth():
+    st.markdown("""
+    <div style="background:linear-gradient(120deg,#111c38,#263e6b);padding:2rem;border-radius:18px;color:white">
+      <div style="color:#ff9d2e;font-weight:800;letter-spacing:.12em">TOPHER • EDUCATION TECHNOLOGY</div>
+      <h1 style="color:white;margin:.3rem 0">Topher EduHub 🎓</h1>
+      <p style="color:#e8edf7">Learn smarter. Discover more.</p>
+    </div>
+    """, unsafe_allow_html=True)
+    st.subheader("Choose your learning portal")
+    if supabase is None:
+        st.error("Login is not connected yet. Add SUPABASE_URL and SUPABASE_ANON_KEY to Streamlit secrets after configuring Supabase.")
+        st.code('[general]\nSUPABASE_URL = "https://YOUR-PROJECT.supabase.co"\nSUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-KEY"')
+        st.markdown("See the repository file **supabase_schema.sql** for the database setup.")
+        return
+    mode = st.radio("Account action", ["Log in", "Create account"], horizontal=True)
+    role = "student"
+    if mode == "Create account":
+        role = st.radio("Register as", ["Student", "Teacher"], horizontal=True).lower()
+    with st.form("topher_auth_form"):
+        email = st.text_input("Email address")
+        password = st.text_input("Password", type="password")
+        full_name = st.text_input("Full name") if mode == "Create account" else ""
+        grade_value = st.selectbox("Grade", [f"Grade {n}" for n in range(1, 12)]) if mode == "Create account" and role == "student" else None
+        submitted = st.form_submit_button("Create account" if mode == "Create account" else "Log in", use_container_width=True)
+    if submitted:
+        try:
+            if mode == "Create account":
+                metadata = {"full_name": full_name.strip(), "role": role}
+                if grade_value:
+                    metadata["grade"] = grade_value
+                result = supabase.auth.sign_up({"email": email.strip(), "password": password, "options": {"data": metadata}})
+                if result.user:
+                    st.success("Account created. Check your email if confirmation is enabled, then log in.")
+            else:
+                result = supabase.auth.sign_in_with_password({"email": email.strip(), "password": password})
+                st.session_state.topher_user = result.user
+                st.session_state.topher_role = (result.user.user_metadata or {}).get("role", "student")
+                st.rerun()
+        except Exception as exc:
+            st.error(f"Authentication failed: {exc}")
+
+if st.session_state.topher_user is None:
+    show_auth()
+    st.stop()
+
+user = st.session_state.topher_user
+role = st.session_state.topher_role or "student"
+with st.sidebar:
+    st.title("🎓 Topher EduHub")
+    st.write(f"Signed in: {user.email}")
+    st.caption(f"Portal: {role.title()}")
+    if st.button("Log out", use_container_width=True):
+        try:
+            supabase.auth.sign_out()
+        finally:
+            st.session_state.topher_user = None
+            st.session_state.topher_role = None
+            st.rerun()
+
+st.title("Student Portal" if role == "student" else "Teacher Portal")
+st.caption("Welcome to your TOPHER EduHub workspace.")
+if role == "student":
+    profile = user.user_metadata or {}
+    st.info(f"Welcome, {profile.get('full_name') or user.email}. Your learning dashboard is ready.")
+    st.write("**Student tools**")
+    st.markdown("- Browse grade and subject resources\n- Study notes and learning activities\n- Practise quizzes and sample examinations\n- Track your learning progress (progress tracking will be enabled as assessments are added)")
+else:
+    profile = user.user_metadata or {}
+    st.info(f"Welcome, {profile.get('full_name') or user.email}. Your teaching workspace is ready.")
+    st.write("**Teacher tools**")
+    st.markdown("- Browse curriculum designs and teaching resources\n- Prepare lesson and revision materials\n- Build assignments and practice assessments (publishing and marking tools are being developed)\n- Support learners using grade and subject resources")
+st.divider()
+
+
 DATA = [
 ("Fasihi simulizi","Oral literature passed from one generation to another through storytelling, songs and performances.","Kiswahili"),
 ("Ushairi wa Kiswahili","Kiswahili poetry uses rhythm, rhyme, imagery and artistic language.","Kiswahili"),
