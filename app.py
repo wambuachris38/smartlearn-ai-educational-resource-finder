@@ -87,6 +87,29 @@ with pcol:
 with scol:
     curriculum_subject = st.selectbox("Select learning area / subject", ["All subjects"] + subjects_for_grade(grade, pathway))
 st.caption("Grades 1–9 show the relevant grade-band subject catalogue. Grades 10–11 show core learning areas and pathway-related options; confirm actual subject combinations with the learner's school and current KICD guidance.")
+
+with st.expander("Official KICD curriculum designs and approved materials", expanded=True):
+    st.write("Use these official KICD libraries to access the curriculum designs. Select the grade and subject inside each library.")
+    st.markdown("- [Grades 1–3: Lower Primary and regular curriculum designs](https://kicd.ac.ke/cbc-materials/curriculum-designs/regular-curriculum-designs/)")
+    st.markdown("- [Grades 4–6: Upper Primary curriculum designs](https://kicd.ac.ke/cbc-materials/curriculum-designs/upper-primary-designs/)")
+    st.markdown("- [Grades 7–9: Junior School curriculum designs](https://kicd.ac.ke/cbc-materials/curriculum-designs/junior-school-designs/)")
+    st.markdown("- [Grades 10–11: Senior School curriculum designs and pathways](https://kicd.ac.ke/cbc-materials/curriculum-designs/senior-school-designs/)")
+    st.markdown("- [KICD-approved CBC coursebooks and learning materials](https://kicd.ac.ke/cbc-materials/approved-cbc-course-materials/)")
+    st.caption("Official KICD documents remain hosted by KICD. TOPHER EduHub links to them and will add original learner-friendly explanations and activities; it does not claim ownership of KICD publications.")
+
+with st.expander("National assessment samples and examination practice"):
+    st.markdown("- [KNEC Competency-Based Assessment portal](https://cba.knec.ac.ke)")
+    st.markdown("- [KNEC circular: accessing KPSEA and KJSEA sample papers, rubrics and OMR sheets (PDF)](https://knec.ac.ke/wp-content/uploads/2025/06/CIRCULAR-ON-ACCESSING-KJSEA-SAMPLE-PAPER-8.pdf)")
+    st.write("KNEC's circular explains that official KPSEA and KJSEA sample papers are accessed through the CBA portal using assessment-centre credentials. Ask your school for access if you are a learner or parent.")
+    st.info("TOPHER practice exams will be original revision papers aligned to the relevant curriculum—not leaked, confidential or falsely labelled official KNEC examinations. Senior School practice assessments will be organised by Grade 10/11 subject and pathway.")
+
+with st.expander("What TOPHER learning content will contain"):
+    st.write("For each grade and subject, the library is being structured around:")
+    st.markdown("- Strands, sub-strands and learning outcomes")
+    st.markdown("- Learner-friendly notes, examples and worked activities")
+    st.markdown("- Practice exercises, quizzes and answer explanations")
+    st.markdown("- Revision papers and marking guides")
+    st.markdown("- Teacher support materials and links to official KICD designs")
 qcol,fcol = st.columns([3,1])
 with qcol:
     query = st.text_input("What would you like to learn?", placeholder="e.g. Explain how photosynthesis works")
