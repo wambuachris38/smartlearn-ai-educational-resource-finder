@@ -252,7 +252,5 @@ with st.sidebar:
     st.divider()
     st.write("**Designed for**")
     st.write("• Students\n• Teachers\n• Lifelong learners")
-    st.info("Prototype release. The current app contains 20 sample resources; the research notebook contains the broader original dataset and experiments.")
-    st.markdown("[View source repository](https://github.com/wambuachris38/smartlearn-ai-educational-resource-finder)")
 st.divider()
 st.caption("Topher EduHub • An education technology project by TOPHER")
