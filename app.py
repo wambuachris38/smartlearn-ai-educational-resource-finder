@@ -39,6 +39,27 @@ def build_engine():
     return frame, vectorizer, matrix, model
 
 df, vectorizer, matrix, model = build_engine()
+
+# CBE curriculum catalogue (subject menus are a guide; actual offerings can vary by school).
+LOWER_PRIMARY = ["English", "Kiswahili", "Mathematics", "Environmental Activities", "Creative Activities", "CRE", "IRE", "HRE", "Indigenous Language"]
+UPPER_PRIMARY = ["English", "Kiswahili", "Mathematics", "Science and Technology", "Agriculture", "Social Studies", "Creative Arts", "CRE", "IRE", "HRE", "Indigenous Languages", "Arabic", "French", "German", "Mandarin"]
+JUNIOR_SCHOOL = ["English", "Kiswahili", "Mathematics", "Integrated Science", "Social Studies", "Agriculture", "Pre-Technical Studies", "Creative Arts and Sports", "CRE", "IRE", "HRE", "Indigenous Language", "Arabic", "French", "German", "Mandarin"]
+SENIOR_CORE = ["English", "Kiswahili", "Core Mathematics / Essential Mathematics", "Community Service Learning"]
+SENIOR_OPTIONS = {
+    "STEM": ["Advanced Mathematics", "Biology", "Chemistry", "Physics", "General Science", "Computer Studies", "Agriculture", "Applied Sciences", "Aviation", "Building Construction", "Electricity", "Marine and Fisheries Technology", "Media Technology", "Metalwork", "Power Mechanics", "Woodwork"],
+    "Social Sciences": ["History and Citizenship", "Geography", "Business Studies", "Christian Religious Education", "Islamic Religious Education", "Hindu Religious Education", "Literature in English", "Foreign Languages"],
+    "Arts and Sports Science": ["Sports and Recreation", "Physical Education", "Music and Dance", "Fine Arts", "Theatre and Film", "Media Technology"]
+}
+def subjects_for_grade(grade, pathway):
+    if grade <= 3:
+        return LOWER_PRIMARY
+    if grade <= 6:
+        return UPPER_PRIMARY
+    if grade <= 9:
+        return JUNIOR_SCHOOL
+    options = SENIOR_OPTIONS.get(pathway, [])
+    return SENIOR_CORE + options
+
 st.markdown("""
 <style>
 .stApp{background:#f6f7fb}
@@ -57,11 +78,20 @@ c1.metric("Demo resources", len(df))
 c2.metric("Subject areas", df["Subject"].nunique())
 c3.metric("Search engine", "TF-IDF + ML")
 st.divider()
+st.subheader("Explore the CBE curriculum")
+gcol,pcol,scol = st.columns([1,1,2])
+with gcol:
+    grade = st.selectbox("Select grade", list(range(1, 12)), format_func=lambda x: f"Grade {x}")
+with pcol:
+    pathway = st.selectbox("Senior School pathway", list(SENIOR_OPTIONS.keys()), disabled=grade < 10)
+with scol:
+    curriculum_subject = st.selectbox("Select learning area / subject", ["All subjects"] + subjects_for_grade(grade, pathway))
+st.caption("Grades 1–9 show the relevant grade-band subject catalogue. Grades 10–11 show core learning areas and pathway-related options; confirm actual subject combinations with the learner's school and current KICD guidance.")
 qcol,fcol = st.columns([3,1])
 with qcol:
     query = st.text_input("What would you like to learn?", placeholder="e.g. Explain how photosynthesis works")
 with fcol:
-    subject = st.selectbox("Filter subject", ["All subjects"] + sorted(df["Subject"].unique()))
+    subject = st.selectbox("Filter sample library", ["All subjects"] + sorted(df["Subject"].unique()))
 if query.strip():
     scores = cosine_similarity(vectorizer.transform([query]), matrix).ravel()
     query_vector = vectorizer.transform([query])
@@ -83,7 +113,8 @@ else:
         with col:
             col.metric(f'{icons[name]} {name}', int((df.Subject == name).sum()), "resources")
     st.subheader("Browse the resource library")
-    browse = st.selectbox("Choose a subject", ["All subjects"] + sorted(df.Subject.unique()), key="browse")
+    st.caption("The catalogue covers the curriculum subject menu. Learning content is being added progressively; the table below shows the currently available sample resources.")
+    browse = st.selectbox("Choose a sample-resource subject", ["All subjects"] + sorted(df.Subject.unique()), key="browse")
     view = df if browse == "All subjects" else df[df.Subject == browse]
     st.dataframe(view, use_container_width=True, hide_index=True)
 with st.sidebar:
