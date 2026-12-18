@@ -29,6 +29,26 @@ def get_client():
 supabase = get_client()
 if "admin_user" not in st.session_state:
     st.session_state.admin_user = None
+if "supabase_access_token" not in st.session_state:
+    st.session_state.supabase_access_token = None
+if "supabase_refresh_token" not in st.session_state:
+    st.session_state.supabase_refresh_token = None
+
+# Streamlit reruns the script and creates a new Supabase client. Restore the
+# authenticated session from Streamlit's server-side session state each time.
+if supabase and st.session_state.supabase_access_token and st.session_state.supabase_refresh_token:
+    try:
+        restored = supabase.auth.set_session(
+            st.session_state.supabase_access_token,
+            st.session_state.supabase_refresh_token
+        )
+        if restored and restored.session:
+            st.session_state.supabase_access_token = restored.session.access_token
+            st.session_state.supabase_refresh_token = restored.session.refresh_token
+    except Exception:
+        st.session_state.admin_user = None
+        st.session_state.supabase_access_token = None
+        st.session_state.supabase_refresh_token = None
 
 if not supabase:
     st.error("Supabase is not configured. Add SUPABASE_URL and SUPABASE_ANON_KEY to this app's Streamlit secrets.")
@@ -43,13 +63,22 @@ def admin_login():
     if submit:
         try:
             result = supabase.auth.sign_in_with_password({"email": email.strip(), "password": password})
+            if not result.session:
+                st.error("Supabase did not return a login session. Please try again.")
+                return
+            # Keep tokens only in this server-side Streamlit session so they
+            # survive reruns; never put them in the page or URL.
+            st.session_state.supabase_access_token = result.session.access_token
+            st.session_state.supabase_refresh_token = result.session.refresh_token
             # The RPC checks the role on the server; client-side role values are never trusted.
             check = supabase.rpc("is_eduhub_admin").execute()
             if check.data is not True:
                 supabase.auth.sign_out()
-                st.error("This account is not authorised to access the admin portal.")
+                st.session_state.supabase_access_token = None
+                st.session_state.supabase_refresh_token = None
+                st.error("This account is not authorised to access the admin portal. Confirm its role is admin in Supabase.")
                 return
-            st.session_state.admin_user = result.user
+            st.session_state.admin_user = {"id": result.user.id, "email": result.user.email}
             st.rerun()
         except Exception as exc:
             st.error(f"Sign-in failed: {exc}")
@@ -70,10 +99,12 @@ except Exception as exc:
 
 with st.sidebar:
     st.write("**Signed in as**")
-    st.write(st.session_state.admin_user.email)
+    st.write(st.session_state.admin_user["email"])
     if st.button("Log out", use_container_width=True):
         supabase.auth.sign_out()
         st.session_state.admin_user = None
+        st.session_state.supabase_access_token = None
+        st.session_state.supabase_refresh_token = None
         st.rerun()
 
 users_tab, upload_tab, library_tab = st.tabs(["👥 Accounts", "⬆️ Upload materials", "📚 Material library"])
@@ -125,7 +156,7 @@ with upload_tab:
                     "topic": topic.strip() or None, "description": description.strip() or None,
                     "file_path": object_path, "file_name": uploaded.name,
                     "mime_type": uploaded.type or "application/octet-stream",
-                    "published": publish, "uploaded_by": st.session_state.admin_user.id
+                    "published": publish, "uploaded_by": st.session_state.admin_user["id"]
                 }
                 supabase.table("learning_materials").insert(record).execute()
                 st.success("Material uploaded successfully.")
